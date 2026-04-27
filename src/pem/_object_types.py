@@ -75,9 +75,7 @@ class AbstractPEMObject(metaclass=ABCMeta):
            Carriage returns are removed before hashing to give the same hashes
            on Windows and UNIX-like operating systems.
         """
-        return hashlib.sha1(  # noqa: S324
-            self._pem_bytes.replace(b"\r", b"")
-        ).hexdigest()
+        pass
 
     def as_bytes(self) -> bytes:
         """
@@ -104,11 +102,7 @@ class AbstractPEMObject(metaclass=ABCMeta):
 
         .. versionadded:: 23.1.0
         """
-        return b"".join(
-            line
-            for line in self._pem_bytes.splitlines()[1:-1]
-            if b":" not in line  # remove headers
-        )
+        pass
 
     @cached_property
     def text_payload(self) -> str:
@@ -119,7 +113,7 @@ class AbstractPEMObject(metaclass=ABCMeta):
 
         .. versionadded:: 23.1.0
         """
-        return self.bytes_payload.decode("utf-8")
+        pass
 
     @cached_property
     def decoded_payload(self) -> bytes:
@@ -130,7 +124,7 @@ class AbstractPEMObject(metaclass=ABCMeta):
 
         .. versionadded:: 23.1.0
         """
-        return b64decode(self.bytes_payload)
+        pass
 
     @cached_property
     def meta_headers(self) -> dict[str, str]:
@@ -141,24 +135,7 @@ class AbstractPEMObject(metaclass=ABCMeta):
 
         .. versionadded:: 23.1.0
         """
-        expl = {}
-        for line in self._pem_bytes.decode().splitlines()[1:-1]:
-            if ":" not in line:
-                break
-
-            key, val = line.split(": ", 1)
-
-            # Strip quotes if they're only at the beginning and end.
-            if val.count('"') == 2 and val[0] == '"' and val[-1] == '"':
-                val = val[1:-1]
-
-            expl[key] = val
-        else:
-            # XXX: necessary for Coverage.py!? This can't happen with non-empty
-            # PEM objects.
-            pass  # pragma: no cover
-
-        return expl
+        pass
 
 
 class Certificate(AbstractPEMObject):
