@@ -15,3 +15,6 @@ dist
 tests/certs
 tmp
 Justfile
+
+.aider*
+logs/
