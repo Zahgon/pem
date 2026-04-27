@@ -1,150 +1,70 @@
-# SPDX-FileCopyrightText: 2013 Hynek Schlawack <hs@ox.cx>
-#
-# SPDX-License-Identifier: MIT
-
 """
 All supported PEM object types.
 """
-
 from __future__ import annotations
-
 import hashlib
-
 from abc import ABCMeta
 from base64 import b64decode
 from functools import cached_property
 from typing import ClassVar
-
-
 _PEM_TO_CLASS: dict[bytes, type[AbstractPEMObject]] = {}
-
 
 class AbstractPEMObject(metaclass=ABCMeta):
     """
     Base class for parsed objects.
     """
-
     _patterns: ClassVar[tuple[bytes, ...]] = NotImplemented
-
     _pem_bytes: bytes
 
     def __init__(self, pem_bytes: bytes | str):
-        self._pem_bytes = (
-            pem_bytes.encode("ascii")
-            if isinstance(pem_bytes, str)
-            else pem_bytes
-        )
-
-        self._sha1_hexdigest = None
+        pass
 
     def __str__(self) -> str:
-        """
-        Return the PEM-encoded content as a native :obj:`str`.
-        """
-        return self._pem_bytes.decode("ascii")
+        pass
 
     def __repr__(self) -> str:
-        return f"<{self.__class__.__name__}(PEM string with SHA-1 digest {self.sha1_hexdigest!r})>"
+        pass
 
     def __eq__(self, other: object) -> bool:
-        if not isinstance(other, type(self)):
-            return NotImplemented
-
-        return (
-            type(self) is type(other) and self._pem_bytes == other._pem_bytes
-        )
+        pass
 
     def __hash__(self) -> int:
-        return hash(self._pem_bytes)
+        pass
 
     def __init_subclass__(cls) -> None:
-        if cls._patterns is NotImplemented:
-            return
-
-        for pattern in cls._patterns:
-            _PEM_TO_CLASS[pattern] = cls
+        pass
 
     @cached_property
     def sha1_hexdigest(self) -> str:
-        """
-        A SHA-1 digest of the whole object for easy differentiation.
-
-        .. versionadded:: 18.1.0
-        .. versionchanged:: 20.1.0
-
-           Carriage returns are removed before hashing to give the same hashes
-           on Windows and UNIX-like operating systems.
-        """
         pass
 
     def as_bytes(self) -> bytes:
-        """
-        Return the PEM-encoded content as :obj:`bytes`.
-
-        .. versionadded:: 16.1.0
-        """
-        return self._pem_bytes
+        pass
 
     def as_text(self) -> str:
-        """
-        Return the PEM-encoded content as text.
-
-        .. versionadded:: 18.1.0
-        """
-        return self._pem_bytes.decode("utf-8")
+        pass
 
     @cached_property
     def bytes_payload(self) -> bytes:
-        """
-        The payload of the PEM-encoded content.
-
-        Possible PEM headers are removed.
-
-        .. versionadded:: 23.1.0
-        """
         pass
 
     @cached_property
     def text_payload(self) -> str:
-        """
-        The payload of the PEM-encoded content.
-
-        Possible PEM headers are removed.
-
-        .. versionadded:: 23.1.0
-        """
         pass
 
     @cached_property
     def decoded_payload(self) -> bytes:
-        """
-        The base64-decoded payload of the PEM-encoded content.
-
-        Possible PEM headers are removed.
-
-        .. versionadded:: 23.1.0
-        """
         pass
 
     @cached_property
     def meta_headers(self) -> dict[str, str]:
-        """
-        Return a dictionary of payload headers.
-
-        If the value of a header is quoted, the quotes are removed.
-
-        .. versionadded:: 23.1.0
-        """
         pass
-
 
 class Certificate(AbstractPEMObject):
     """
     A certificate.
     """
-
-    _patterns = (b"CERTIFICATE",)
-
+    _patterns = (b'CERTIFICATE',)
 
 class OpenSSLTrustedCertificate(Certificate):
     """
@@ -152,9 +72,7 @@ class OpenSSLTrustedCertificate(Certificate):
 
     .. versionadded:: 21.2.0
     """
-
-    _patterns = (b"TRUSTED CERTIFICATE",)
-
+    _patterns = (b'TRUSTED CERTIFICATE',)
 
 class CertificateRequest(AbstractPEMObject):
     """
@@ -162,9 +80,7 @@ class CertificateRequest(AbstractPEMObject):
 
     .. versionadded:: 17.1.0
     """
-
-    _patterns = (b"NEW CERTIFICATE REQUEST", b"CERTIFICATE REQUEST")
-
+    _patterns = (b'NEW CERTIFICATE REQUEST', b'CERTIFICATE REQUEST')
 
 class CertificateRevocationList(AbstractPEMObject):
     """
@@ -172,17 +88,12 @@ class CertificateRevocationList(AbstractPEMObject):
 
     .. versionadded:: 18.2.0
     """
-
-    _patterns = (b"X509 CRL",)
-
+    _patterns = (b'X509 CRL',)
 
 class Key(AbstractPEMObject):
     """
     A key of unknown type.
     """
-
-    # Key is special-cased later and is kind of abstract.
-
 
 class PrivateKey(Key):
     """
@@ -190,12 +101,7 @@ class PrivateKey(Key):
 
     .. versionadded:: 19.1.0
     """
-
-    _patterns: ClassVar[tuple[bytes, ...]] = (
-        b"PRIVATE KEY",
-        b"ENCRYPTED PRIVATE KEY",
-    )
-
+    _patterns: ClassVar[tuple[bytes, ...]] = (b'PRIVATE KEY', b'ENCRYPTED PRIVATE KEY')
 
 class PublicKey(Key):
     """
@@ -203,17 +109,13 @@ class PublicKey(Key):
 
     .. versionadded:: 19.1.0
     """
-
-    _patterns = (b"PUBLIC KEY",)
-
+    _patterns = (b'PUBLIC KEY',)
 
 class RSAPrivateKey(PrivateKey):
     """
     A private RSA key.
     """
-
-    _patterns = (b"RSA PRIVATE KEY",)
-
+    _patterns = (b'RSA PRIVATE KEY',)
 
 class RSAPublicKey(PublicKey):
     """
@@ -221,9 +123,7 @@ class RSAPublicKey(PublicKey):
 
     .. versionadded:: 19.1.0
     """
-
-    _patterns = (b"RSA PUBLIC KEY",)
-
+    _patterns = (b'RSA PUBLIC KEY',)
 
 class ECPrivateKey(PrivateKey):
     """
@@ -231,9 +131,7 @@ class ECPrivateKey(PrivateKey):
 
     .. versionadded:: 19.2.0
     """
-
-    _patterns = (b"EC PRIVATE KEY",)
-
+    _patterns = (b'EC PRIVATE KEY',)
 
 class DSAPrivateKey(PrivateKey):
     """
@@ -243,17 +141,13 @@ class DSAPrivateKey(PrivateKey):
 
     .. versionadded:: 21.1.0
     """
-
-    _patterns = (b"DSA PRIVATE KEY",)
-
+    _patterns = (b'DSA PRIVATE KEY',)
 
 class DHParameters(AbstractPEMObject):
     """
     Diffie-Hellman parameters for DHE.
     """
-
-    _patterns = (b"DH PARAMETERS",)
-
+    _patterns = (b'DH PARAMETERS',)
 
 class OpenSSHPrivateKey(PrivateKey):
     """
@@ -261,9 +155,7 @@ class OpenSSHPrivateKey(PrivateKey):
 
     .. versionadded:: 19.3.0
     """
-
-    _patterns = (b"OPENSSH PRIVATE KEY",)
-
+    _patterns = (b'OPENSSH PRIVATE KEY',)
 
 class SSHPublicKey(PublicKey):
     """
@@ -273,9 +165,7 @@ class SSHPublicKey(PublicKey):
 
     .. versionadded:: 21.1.0
     """
-
-    _patterns = (b"SSH2 PUBLIC KEY",)
-
+    _patterns = (b'SSH2 PUBLIC KEY',)
 
 class SSHCOMPrivateKey(PrivateKey):
     """
@@ -283,9 +173,7 @@ class SSHCOMPrivateKey(PrivateKey):
 
     .. versionadded:: 21.1.0
     """
-
-    _patterns = (b"SSH2 ENCRYPTED PRIVATE KEY",)
-
+    _patterns = (b'SSH2 ENCRYPTED PRIVATE KEY',)
 
 class OpenPGPPublicKey(PublicKey):
     """
@@ -293,9 +181,7 @@ class OpenPGPPublicKey(PublicKey):
 
     .. versionadded:: 23.1.0
     """
-
-    _patterns = (b"PGP PUBLIC KEY BLOCK",)
-
+    _patterns = (b'PGP PUBLIC KEY BLOCK',)
 
 class OpenPGPPrivateKey(PrivateKey):
     """
@@ -303,5 +189,4 @@ class OpenPGPPrivateKey(PrivateKey):
 
     .. versionadded:: 23.1.0
     """
-
-    _patterns = (b"PGP PRIVATE KEY BLOCK",)
+    _patterns = (b'PGP PRIVATE KEY BLOCK',)
